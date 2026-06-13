@@ -1,49 +1,74 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
 
+// FONTS
+import "@fontsource/overpass/500.css";
+import "@fontsource/overpass-mono/500.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/source-sans-3/500.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter-tight/300.css";
+
+import { listen } from "@tauri-apps/api/event";
+
+
+
+
 function App() {
   const [greetMsg, setGreetMsg] = useState("");
   const [name, setName] = useState("");
+
+  const [speedKph, setSpeedKph] = useState(0);
+  const [speedMph, setSpeedMph] = useState(0);
 
   async function greet() {
     // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
     setGreetMsg(await invoke("greet", { name }));
   }
 
+  useEffect(() => {
+    listen<number>("speed-kph", (event) => {
+      setSpeedKph(event.payload)
+    });
+    listen<number>("speed-mph", (event) => {
+      setSpeedMph(event.payload)
+    });
+  }, []);
+
   return (
     <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+      <div className="dashboard-container">
+        <div className="speed-container">
+          {/* <svg className="speed-arc" viewBox="0 0 120 120">
+            <circle cx={60} cy={120} r={45} />
+            <circle className="speed-arc-inner" cx={60} cy={120} r={45} />
+          </svg> */}
+          <div className="speed-circle-outer-container">
+            <div className="speed-circle-container">
+              <div className="circle-elements-container">
+                <span className="speed-kph-container">
+                  <h1 className="display-speed-kph">
+                    {speedKph}
+                  </h1>
+                </span>
+                <span className="kph-unit-label">
+                  km/h
+                </span>
+                <span className="speed-limit-mph">
+                  <h1 className="display-speed-mph">
+                    {speedMph}
+                  </h1>
+                  <span className="mph-unit-label">
+                    mph
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
     </main>
   );
 }
