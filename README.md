@@ -1,7 +1,3 @@
-# Tauri + React + Typescript
+# HybridUI
 
-This template should help get you started developing with Tauri, React and Typescript in Vite.
-
-## Recommended IDE Setup
-
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+A hypothetical standard reference car instrument cluster layout intended for drivers to adjust to km/h from mph.
