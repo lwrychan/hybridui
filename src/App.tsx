@@ -11,7 +11,8 @@ import "@fontsource/overpass-mono/500.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/source-sans-3/500.css";
 import "@fontsource/inter/500.css";
-import "@fontsource/inter-tight/300.css";
+// import "@fontsource/inter-tight/300.css";
+import "@fontsource/inter-tight/500.css";
 
 import { listen } from "@tauri-apps/api/event";
 
@@ -21,6 +22,9 @@ import { listen } from "@tauri-apps/api/event";
 function App() {
   const [greetMsg, setGreetMsg] = useState("");
   const [name, setName] = useState("");
+
+  const [maxRange, setMaxRange] = useState(0);
+  const [currentRange, setCurrentRange] = useState(0);
 
   const [speedKph, setSpeedKph] = useState(0);
   const [speedMph, setSpeedMph] = useState(0);
@@ -64,6 +68,12 @@ function App() {
     // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
     setGreetMsg(await invoke("greet", { name }));
   }
+
+  // async function getMaxRange() {
+  //   await invoke("get_max_range").then((range: number) => {
+  //     setMaxRange(range);
+  //   });
+  // }
 
   useEffect(() => {
     listen<number>("speed-kph", (event) => {
@@ -124,26 +134,26 @@ function App() {
                 {markers.map((val, i) => {
                   const t = i / (markers.length - 1);
                   const angle = arcStart + t * (arcEnd - arcStart);
-                          const tickInnerR = radius - 18;
-                          const tickOuterR = radius + 24;
-                          const tickInner = polar(center, center, tickInnerR, angle);
-                          const tickOuter = polar(center, center, tickOuterR, angle);
-                          // place labels at a fixed gap from the outer tick so all labels are evenly spaced
-                          const labelGap = 28; // px distance from outer tick
-                          const labelPos = polar(center, center, tickOuterR + labelGap, angle);
+                  const tickInnerR = radius - 18;
+                  const tickOuterR = radius + 24;
+                  const tickInner = polar(center, center, tickInnerR, angle);
+                  const tickOuter = polar(center, center, tickOuterR, angle);
+                  // place labels at a fixed gap from the outer tick so all labels are evenly spaced
+                  const labelGap = 28; // px distance from outer tick
+                  const labelPos = polar(center, center, tickOuterR + labelGap, angle);
                   return (
                     <g key={`m-${i}`} className="speed-arc-marker">
                       <line x1={tickInner.x} y1={tickInner.y} x2={tickOuter.x} y2={tickOuter.y} className="speed-arc-tick" />
-                          <text
-                            ref={(el) => (labelRefs.current[i] = el)}
-                            x={labelRadii[i] ? polar(center, center, labelRadii[i], angle).x : labelPos.x}
-                            y={labelRadii[i] ? polar(center, center, labelRadii[i], angle).y : labelPos.y}
-                            className="speed-arc-mark-label"
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                          >
-                            {Math.round(val)}
-                          </text>
+                      <text
+                        ref={(el) => (labelRefs.current[i] = el)}
+                        x={labelRadii[i] ? polar(center, center, labelRadii[i], angle).x : labelPos.x}
+                        y={labelRadii[i] ? polar(center, center, labelRadii[i], angle).y : labelPos.y}
+                        className="speed-arc-mark-label"
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                      >
+                        {Math.round(val)}
+                      </text>
                     </g>
                   );
                 })}
@@ -151,6 +161,13 @@ function App() {
 
             </div>
             <div className="circle-elements-container">
+              <div className="range-info-container">
+                <div className="range-progress-bar range-outer" />
+                <div className="range-progress-bar range-inner" style={{ width: `${200 / 300 * 16}rem` }} />
+                <span className="range-info est-range">
+                  200
+                </span>
+              </div>
               <div className="kph-container">
                 <div className="speed-display-with-sign">
                   <span className="speed-kph">
@@ -158,7 +175,7 @@ function App() {
                       {speedKph}
                     </h1>
                   </span>
-                  <img src={kphSignSvg} alt="KPH Speed Limit Sign" className="speed-limit-sign kph-sign" />
+                  <img src={kphSignSvg} className="speed-limit-sign kph-sign" />
                 </div>
                 <span className="kph-unit-label">
                   km/h
@@ -174,7 +191,7 @@ function App() {
                       mph
                     </span>
                   </span>
-                  <img src={mphSignSvg} alt="MPH Speed Limit Sign" className="speed-limit-sign mph-sign" />
+                  <img src={mphSignSvg} className="speed-limit-sign mph-sign" />
                 </div>
               </div>
             </div>
