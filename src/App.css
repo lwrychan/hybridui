@@ -302,13 +302,14 @@ button {
 }
 
 .kph-sign {
-  width: 3.5rem;
-  height: 3.5rem;
-  left: calc(100% + 0.3rem);
+  width: 5.5rem;
+  height: 5.5rem;
+  left: calc(100% - 5rem);
+  top: calc(100% - 1rem);
 }
 
 .mph-sign {
-  width: 2.5rem;
-  height: 2.5rem;
-  left: calc(100% + 0.6rem);
+  width: 4rem;
+  height: 4rem;
+  left: calc(100% + 3rem);
 }
